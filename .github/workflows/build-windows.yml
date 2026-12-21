@@ -1,0 +1,78 @@
+name: Build Windows (MSIX + NSIS)
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      # Unsigned build: the Microsoft Store signs MSIX packages on ingestion.
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      ELECTRON_CACHE: ${{ github.workspace }}\.cache\electron
+      ELECTRON_BUILDER_CACHE: ${{ github.workspace }}\.cache\electron-builder
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Cache Electron downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache/electron
+            .cache/electron-builder
+          key: electron-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint, syntax check, unit tests
+        run: |
+          npm run lint
+          npm run check
+          npm test
+
+      - name: Warn if Partner Center identity is still a placeholder
+        shell: pwsh
+        run: |
+          if (Select-String -Path electron-builder.yml -Pattern 'PLACEHOLDER' -Quiet) {
+            Write-Host "::warning file=electron-builder.yml::appx identityName/publisher are still PLACEHOLDER. Fill them from Partner Center before uploading the .appx to the Store."
+          }
+
+      - name: Build MSIX/AppX (x64 + arm64, unsigned)
+        run: npx electron-builder --win appx --x64 --arm64 --publish never
+
+      - name: Build NSIS installer (x64, for local testing)
+        run: npx electron-builder --win nsis --x64 --publish never
+
+      - name: Upload Store package
+        uses: actions/upload-artifact@v4
+        with:
+          name: flash-math-appx-${{ github.sha }}
+          path: dist/*.appx
+          if-no-files-found: error
+
+      - name: Upload NSIS installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: flash-math-setup-${{ github.sha }}
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+          if-no-files-found: error

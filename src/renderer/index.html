@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flash Math</title>
+  <link rel="stylesheet" href="app.css" />
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <!-- ================= sign in ================= -->
+  <section id="view-signin" class="view signin graph-paper" hidden aria-label="Sign in">
+    <div class="signin-card">
+      <div class="logo">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" fill="#12203a"/><path d="M9 31H32M10 32V8" stroke="rgba(255,255,255,.32)" stroke-width="1.5" fill="none"/><path d="M12 27 18.5 17.5 22.5 22 30 9.5" stroke="#ff5a1f" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="9.5" r="2.7" fill="#ffb547"/></svg>
+        <span>Flash Math</span>
+      </div>
+      <h1>Welcome <span class="ital">back</span>.</h1>
+      <p class="lede">Sign in with the email your school or subscription uses to open your library.</p>
+      <form id="signin-form" novalidate>
+        <div id="signin-error" class="form-error" role="alert" hidden></div>
+        <label class="field"><span>Email</span><input id="signin-email" type="email" autocomplete="username" spellcheck="false" required /></label>
+        <label class="field"><span>Password</span><input id="signin-password" type="password" autocomplete="current-password" required /></label>
+        <div class="form-row">
+          <button type="button" class="link" data-open="forgotPassword">Forgot password?</button>
+        </div>
+        <button id="signin-submit" class="btn btn-flash btn-block" type="submit">Sign in</button>
+      </form>
+      <div class="signin-foot">
+        <span>New to Flash Math?</span>
+        <button type="button" class="link" data-open="subscribe">Subscribe on the web</button>
+      </div>
+    </div>
+    <div class="signin-note"><span id="app-version">Flash Math for Windows</span> · <button type="button" class="link" data-open="privacy">Privacy</button></div>
+  </section>
+
+  <!-- ================= library ================= -->
+  <section id="view-library" class="view library" hidden aria-label="Library">
+    <header class="topbar">
+      <div class="logo">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" fill="#12203a"/><path d="M9 31H32M10 32V8" stroke="rgba(255,255,255,.32)" stroke-width="1.5" fill="none"/><path d="M12 27 18.5 17.5 22.5 22 30 9.5" stroke="#ff5a1f" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="9.5" r="2.7" fill="#ffb547"/></svg>
+        <span>Flash Math</span>
+      </div>
+      <div class="account">
+        <span id="acct-email"></span>
+        <span id="acct-status" class="status-dot">Checking…</span>
+        <button id="refresh-btn" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+        <button id="signout-btn" class="btn btn-ghost btn-sm" type="button">Sign out</button>
+      </div>
+    </header>
+    <div class="scroll">
+      <div class="lib-wrap">
+        <div class="lib-head">
+          <div>
+            <div class="eyebrow">Teacher library</div>
+            <h1>Your <span class="ital">units</span></h1>
+          </div>
+        </div>
+        <div id="lib-state"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= viewer ================= -->
+  <section id="view-viewer" class="view viewer" hidden aria-label="Reader">
+    <div class="viewer-bar" role="toolbar" aria-label="Reader controls">
+      <button class="icon-btn" id="back-btn" type="button" aria-label="Back to library">&larr; Library</button>
+      <div class="title" id="doc-title">Loading…<small>Flash Math</small></div>
+      <div class="tools">
+        <span class="page-count" id="page-count"></span>
+        <button class="icon-btn" id="zoom-out" type="button" aria-label="Zoom out">&minus;</button>
+        <span class="zoom-label" id="zoom-label" aria-live="polite">100%</span>
+        <button class="icon-btn" id="zoom-in" type="button" aria-label="Zoom in">+</button>
+        <button class="icon-btn" id="zoom-fit" type="button">Fit</button>
+        <button class="icon-btn print-btn" id="print-btn" type="button" disabled>Print</button>
+      </div>
+    </div>
+    <main id="pages" class="pages" aria-label="Document pages"></main>
+  </section>
+
+  <!-- ================= print dialog ================= -->
+  <dialog id="print-dialog" class="print-dialog" aria-labelledby="pd-title">
+    <div class="pd-head">
+      <h2 id="pd-title">Print a licensed copy</h2>
+      <p id="pd-doc"></p>
+    </div>
+    <div class="pd-body">
+      <div id="pd-printers-wrap">
+        <div class="pd-label">Printer</div>
+        <div id="pd-printers" class="printer-list" role="radiogroup" aria-label="Printer"></div>
+      </div>
+      <div id="pd-empty" class="pd-empty" hidden></div>
+      <div class="pd-grid">
+        <div class="pd-stat"><b>1</b><span>Copy (fixed)</span></div>
+        <div class="pd-stat"><b id="pd-remaining">–</b><span id="pd-remaining-label">prints left for this unit</span></div>
+      </div>
+      <p class="pd-note" id="pd-note">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4M8 4.6v.2"/></svg>
+        <span>Printing uses one of your prints for this unit. Every page carries your name, school and a print serial. Save-to-file printers (PDF, XPS, OneNote) are not available.</span>
+      </p>
+      <div id="pd-progress" class="pd-progress" hidden><div class="spinner"></div><span id="pd-progress-text">Preparing…</span></div>
+    </div>
+    <div class="pd-foot">
+      <button id="pd-refresh" class="btn btn-ghost" type="button">Refresh printers</button>
+      <button id="pd-cancel" class="btn btn-ghost" type="button" autofocus>Cancel</button>
+      <button id="pd-print" class="btn btn-flash" type="button" disabled>Print 1 copy</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

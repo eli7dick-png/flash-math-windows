@@ -1,0 +1,38 @@
+{
+  "name": "flash-math-windows",
+  "productName": "Flash Math",
+  "version": "1.0.0",
+  "description": "Flash Math teacher library: view and print licensed curriculum units.",
+  "author": "Flash Math",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main/main.js",
+  "homepage": "https://flashmath-curriculum.netlify.app",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dev": "cross-env FM_DEV=1 electron .",
+    "lint": "eslint .",
+    "check": "node scripts/syntax-check.mjs",
+    "test": "node --test test/*.test.js",
+    "icons": "node scripts/make-icons.mjs",
+    "vendor": "node scripts/vendor.mjs",
+    "mock": "node test/mock-server.js",
+    "screenshots": "node scripts/e2e-screenshots.mjs",
+    "dist:appx": "electron-builder --win appx --publish never",
+    "dist:nsis": "electron-builder --win nsis --publish never",
+    "dist:win": "electron-builder --win appx nsis --publish never"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "cross-env": "^10.1.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "eslint": "^10.17.0",
+    "globals": "^16.5.0",
+    "pdf-lib": "^1.17.1",
+    "sharp": "^0.34.5"
+  }
+}

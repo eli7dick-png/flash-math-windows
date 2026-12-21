@@ -1,0 +1,5 @@
+/* Hidden print window. @page size is added at runtime from the PDF (CSSOM). */
+html, body { margin: 0; padding: 0; background: #fff; }
+.sheet { display: block; width: 100%; height: auto; break-after: page; page-break-after: always; }
+.sheet:last-child { break-after: auto; page-break-after: auto; }
+@media screen { body { width: 816px; } }

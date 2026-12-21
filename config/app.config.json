@@ -1,0 +1,16 @@
+{
+  "_comment": "The one place to point the app at a different deployment. apiBase is the site origin; identity and API paths hang off it. Values here are baked into the build.",
+  "apiBase": "https://flashmath-curriculum.netlify.app",
+  "identityPath": "/.netlify/identity",
+  "apiPath": "/api",
+  "links": {
+    "site": "/",
+    "forgotPassword": "/library",
+    "subscribe": "/#pricing",
+    "privacy": "/privacy",
+    "support": "mailto:hello@flashmath.example"
+  },
+  "printDpi": 200,
+  "requestTimeoutMs": 30000,
+  "printReadyTimeoutMs": 90000
+}

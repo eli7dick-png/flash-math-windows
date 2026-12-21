@@ -1,0 +1,87 @@
+# electron-builder config for Flash Math (Windows).
+#   npx electron-builder --win appx    -> MSIX/AppX for the Microsoft Store (Store signs it)
+#   npx electron-builder --win nsis    -> setup .exe for local testing
+#
+# ============================================================================
+#  FILL FROM MICROSOFT PARTNER CENTER before the first Store submission:
+#  Partner Center > Apps and games > Flash Math > Product management >
+#  Product identity. Copy these three values EXACTLY:
+#    Package/Identity/Name                -> appx.identityName
+#    Package/Identity/Publisher           -> appx.publisher            (starts with "CN=")
+#    Package/Properties/PublisherDisplayName -> appx.publisherDisplayName
+#  The Store rejects the package if any of them differ.
+# ============================================================================
+
+appId: com.flashmath.viewer
+productName: Flash Math
+copyright: Copyright © 2026 Flash Math
+
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - package.json
+  - config/**
+  - src/**
+  - "!src/main/e2e.js"
+  - "!**/*.map"
+  - "!**/{test,tests,__tests__,docs}/**"
+  - "!**/*.md"
+
+asar: true
+compression: maximum
+
+# Electron fuses: flipped in the binary at package time.
+electronFuses:
+  runAsNode: false # ELECTRON_RUN_AS_NODE ignored (no using the exe as a Node runtime)
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false # no --inspect debugging of the main process
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false # UI is served from app://, not file://
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: appx
+      arch: [x64, arm64]
+    - target: nsis
+      arch: [x64]
+  # Not code-signed here: the Store re-signs MSIX packages it distributes.
+  # (Sideloading the .appx/.exe outside the Store needs your own signing cert.)
+  signAndEditExecutable: true
+  # requestedExecutionLevel: asInvoker (default)
+
+appx:
+  # >>> PLACEHOLDERS: replace with Partner Center values (see header) <<<
+  identityName: PLACEHOLDER.FlashMath # e.g. 12345FlashMath.FlashMath
+  publisher: CN=PLACEHOLDER # e.g. CN=1A2B3C4D-5E6F-7A8B-9C0D-1E2F3A4B5C6D
+  publisherDisplayName: Flash Math # must match your Partner Center publisher display name
+  # applicationId: the <Application Id> in the manifest. Letters/digits/periods,
+  # must start with a letter. Any stable value works; keep it forever once published.
+  applicationId: FlashMath
+  displayName: Flash Math
+  backgroundColor: "#12203a"
+  showNameOnTiles: true
+  languages: [en-US]
+  # runFullTrust is added automatically for Win32/Electron apps. No other
+  # capabilities are needed (no camera, no location, no file system broker).
+  minVersion: 10.0.19041.0 # Windows 10 2004+: needed for setContentProtection to show black instead of the window
+  maxVersionTested: 10.0.26100.0
+  artifactName: ${productName}-${version}-${arch}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Flash Math
+  artifactName: ${productName}-Setup-${version}.${ext}
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  deleteAppDataOnUninstall: true
+
+publish: null
